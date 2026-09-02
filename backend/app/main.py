@@ -27,6 +27,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await db_manager.disconnect()
     logger.info("Shutdown sequence complete.")
 
+# FastAPI server setup
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
