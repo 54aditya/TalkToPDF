@@ -60,7 +60,7 @@ services:
     image: voice_rag_backend:latest
     container_name: voice_rag_celery_worker
     restart: unless-stopped
-    command: celery -A app.workers.celery_app worker --loglevel=info
+    command: npm run worker
     env_file:
       - ./backend/.env
     environment:
