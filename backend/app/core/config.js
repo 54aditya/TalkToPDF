@@ -22,7 +22,7 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 export const settings = {
-  PROJECT_NAME: process.env.PROJECT_NAME || 'AI Voice Research Assistant',
+  PROJECT_NAME: process.env.PROJECT_NAME || 'AI Research Assistant',
   ENV: process.env.ENV || 'development',
   API_V1_STR: process.env.API_V1_STR || '/api/v1',
 
@@ -36,11 +36,6 @@ export const settings = {
   REDIS_URL: process.env.REDIS_URL || 'redis://localhost:6379/0',
 
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
-
-  STT_MODEL_NAME: process.env.STT_MODEL_NAME || 'base',
-  TTS_PROVIDER: process.env.TTS_PROVIDER || 'elevenlabs',
-  ELEVENLABS_API_KEY: process.env.ELEVENLABS_API_KEY || '',
-  ELEVENLABS_VOICE_ID: process.env.ELEVENLABS_VOICE_ID || '',
 
   UPLOAD_DIR: uploadDir,
 };

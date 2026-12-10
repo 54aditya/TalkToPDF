@@ -70,7 +70,7 @@ router.get('/:session_id', async (req, res, next) => {
 router.post('/:session_id/messages', async (req, res, next) => {
   try {
     const { session_id } = req.params;
-    const { role, content, citations = [] } = req.body;
+    const { role, content, citations = [], verification = null } = req.body;
 
     const db = get_mongodb();
     const repo = new SessionRepository(db);
@@ -84,6 +84,7 @@ router.post('/:session_id/messages', async (req, res, next) => {
       role,
       content,
       citations,
+      verification,
       created_at: new Date(),
     };
 

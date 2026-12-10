@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import settings from '../core/config.js';
 import { logger } from '../core/logging.js';
+import { verify_hallucination } from './hallucination_service.js';
 
 const CHAT_MODEL = 'gemini-2.5-flash';
 
@@ -30,13 +31,23 @@ export async function* stream_rag_answer(query, retrievedChunks, docFilenames) {
     const model = genAI.getGenerativeModel({ model: CHAT_MODEL });
 
     const result = await model.generateContentStream(fullPrompt);
+    let fullAnswer = '';
 
     for await (const chunk of result.stream) {
       const text = chunk.text();
       if (text) {
+        fullAnswer += text;
         yield JSON.stringify({ type: 'token', content: text });
       }
     }
+
+    const verification = await verify_hallucination(
+      query,
+      fullAnswer,
+      retrievedChunks,
+      docFilenames
+    );
+    yield JSON.stringify({ type: 'verification', data: verification });
 
     yield JSON.stringify({ type: 'done' });
   } catch (e) {

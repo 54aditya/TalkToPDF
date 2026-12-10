@@ -96,6 +96,17 @@ export const useChatStore = create((set, get) => ({
     })
   },
 
+  setLastAssistantVerification: (verification) => {
+    set((state) => {
+      const msgs = [...state.messages]
+      const last = msgs[msgs.length - 1]
+      if (last && last.role === 'assistant') {
+        msgs[msgs.length - 1] = { ...last, verification }
+      }
+      return { messages: msgs }
+    })
+  },
+
   setSending: (val) => set({ sending: val }),
   clearError: () => set({ error: null }),
 }))

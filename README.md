@@ -1,6 +1,6 @@
 # Talk to PDF
 
-A voice-enabled, RAG (Retrieval-Augmented Generation) powered academic research assistant. This application allows users to upload PDF research papers, index their contents into a vector database, and perform semantic Q&A using both text and voice. The assistant streams back rigorous academic answers with precise page citations and speaks the response back to the user.
+A RAG (Retrieval-Augmented Generation) powered academic research assistant. This application allows users to upload PDF research papers, index their contents into a vector database, and perform semantic Q&A. The assistant streams back rigorous academic answers with precise page citations.
 
 ---
 
@@ -16,13 +16,10 @@ A voice-enabled, RAG (Retrieval-Augmented Generation) powered academic research 
    - Semantic search across single or multiple documents concurrently.
    - Streamed token-by-token answer generation using Server-Sent Events (SSE).
    - Grounded context prompting with strict citation instructions (document name and page number).
-3. **Voice Capability**:
-   - **Speech-to-Text (STT)**: Gemini 2.5 Flash multimodal audio transcription.
-   - **Text-to-Speech (TTS)**: High-fidelity cloud speech synthesis using ElevenLabs API with local audio synthesis fallback.
-4. **Modern UI Dashboard**:
+3. **Modern UI Dashboard**:
    - Clean, modern dashboard built with React and Tailwind CSS.
    - Document upload status tracker and document library.
-   - Voice/Text interactive chat room with live streamed responses and interactive citation nodes.
+   - Interactive chat room with live streamed responses and interactive citation nodes.
 
 ---
 
@@ -34,7 +31,6 @@ A voice-enabled, RAG (Retrieval-Augmented Generation) powered academic research 
 * **Vector Database**: Qdrant (`@qdrant/js-client-rest`)
 * **Task Queue**: BullMQ (with Redis as broker)
 * **AI Embeddings & Generation**: Google Gemini API (`@google/generative-ai`)
-* **STT & TTS**: Gemini Multimodal STT, ElevenLabs API
 
 ### Frontend
 * **UI Framework**: React (Vite)
@@ -49,11 +45,11 @@ A voice-enabled, RAG (Retrieval-Augmented Generation) powered academic research 
 ```text
 ├── backend/
 │   ├── app/
-│   │   ├── api/            # API endpoints & subrouters (health, auth, documents, chat, voice, sessions)
+│   │   ├── api/            # API endpoints & subrouters (health, auth, documents, chat, sessions)
 │   │   ├── core/           # Configuration, exceptions, and logging
 │   │   ├── database/       # DB clients (MongoDB, Qdrant) and repository classes
 │   │   ├── middleware/     # Custom HTTP middleware (exception handlers)
-│   │   ├── services/       # Core service modules (LLM, Embedding, STT, TTS, PDF)
+│   │   ├── services/       # Core service modules (LLM, Embedding, PDF)
 │   │   └── workers/        # Task queue worker definition (BullMQ / tasks.js)
 │   ├── Dockerfile
 │   └── package.json
@@ -79,7 +75,7 @@ A voice-enabled, RAG (Retrieval-Augmented Generation) powered academic research 
 Create a `.env` file inside the `backend/` directory based on the following configurations:
 
 ```env
-PROJECT_NAME="AI Voice Research Assistant"
+PROJECT_NAME="AI Research Assistant"
 API_V1_STR="/api/v1"
 
 # Secret Keys
@@ -98,12 +94,6 @@ UPLOAD_DIR="./uploads"
 
 # AI Credentials
 GEMINI_API_KEY="your-gemini-api-key"
-
-# Speech Services
-STT_MODEL_NAME="base"
-TTS_PROVIDER="elevenlabs" # Use "elevenlabs" for high-fidelity API or local fallback
-ELEVENLABS_API_KEY="your-elevenlabs-api-key"
-ELEVENLABS_VOICE_ID="zT03pEAEi0VHKciJODfn"
 ```
 
 ---

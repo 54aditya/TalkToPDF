@@ -124,7 +124,7 @@ export default function Dashboard() {
       
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight">Research Paper Library</h1>
-        <p className="text-sm text-slate-400 mt-1">Upload research documents, parse mathematical concepts, and chat via voice.</p>
+        <p className="text-sm text-slate-400 mt-1">Upload research documents, parse mathematical concepts, and chat with your papers.</p>
       </div>
 
       

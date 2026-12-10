@@ -32,7 +32,7 @@ export default function Register() {
             <Sparkles className="h-8 w-8" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Create Account</h1>
-          <p className="text-sm text-slate-400 mt-2">Get started with your AI Voice Research Assistant</p>
+          <p className="text-sm text-slate-400 mt-2">Get started with your AI Research Assistant</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">

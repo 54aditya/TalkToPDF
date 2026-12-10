@@ -8,7 +8,6 @@ import {
   X, 
   Sparkles, 
   ChevronRight,
-  Volume2,
   Trash2
 } from 'lucide-react'
 import { useAuthStore } from '../store/useAuthStore'
@@ -66,9 +65,9 @@ export default function DashboardLayout() {
         <div className="h-16 px-6 border-b border-slate-800/80 flex items-center justify-between">
           <Link to="/dashboard" className="flex items-center gap-2.5">
             <div className="p-1.5 bg-brand-600 rounded-lg text-white">
-              <Volume2 className="h-5 w-5" />
+              <BookOpen className="h-5 w-5" />
             </div>
-            <span className="font-semibold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Voice Research</span>
+            <span className="font-semibold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Research Assistant</span>
           </Link>
           <button className="lg:hidden p-1 hover:bg-slate-800 rounded-lg" onClick={() => setSidebarOpen(false)}>
             <X className="h-5 w-5 text-slate-400" />
@@ -100,7 +99,7 @@ export default function DashboardLayout() {
           
           <div className="space-y-2">
             <div className="flex items-center justify-between px-3">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Voice Conversations</span>
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Conversations</span>
               <Sparkles className="h-3 w-3 text-brand-400" />
             </div>
             

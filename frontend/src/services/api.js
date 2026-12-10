@@ -126,7 +126,7 @@ export const api = {
   
 
   
-  async streamChatQuery({ documentIds, query, onCitations, onToken, onDone, onError }) {
+  async streamChatQuery({ documentIds, query, onCitations, onToken, onVerification, onDone, onError }) {
     const token = getToken()
     const headers = { 'Content-Type': 'application/json' }
     if (token) headers['Authorization'] = `Bearer ${token}`
@@ -160,6 +160,7 @@ export const api = {
             const event = JSON.parse(line.slice(6))
             if (event.type === 'citations') onCitations?.(event.data)
             else if (event.type === 'token') onToken?.(event.content)
+            else if (event.type === 'verification') onVerification?.(event.data)
             else if (event.type === 'done') onDone?.()
             else if (event.type === 'error') onError?.(event.content)
           } catch {
@@ -172,54 +173,6 @@ export const api = {
 
   async getDocumentContext(documentId) {
     return request(`${API_BASE_URL}/chat/context/${documentId}`)
-  },
-
-  
-
-  
-  async transcribeAudio(audioBlob) {
-    const token = getToken()
-    const formData = new FormData()
-    
-    let filename = 'recording.webm'
-    if (audioBlob.type) {
-      if (audioBlob.type.includes('wav')) filename = 'recording.wav'
-      else if (audioBlob.type.includes('mp4')) filename = 'recording.mp4'
-      else if (audioBlob.type.includes('mpeg')) filename = 'recording.mp3'
-      else if (audioBlob.type.includes('ogg')) filename = 'recording.ogg'
-    }
-    
-    formData.append('audio', audioBlob, filename)
-
-    const headers = {}
-    if (token) headers['Authorization'] = `Bearer ${token}`
-
-    const res = await fetch(`${API_BASE_URL}/voice/transcribe`, {
-      method: 'POST',
-      headers,
-      body: formData,
-    })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      throw new Error(err.detail || err.message || 'Transcription failed.')
-    }
-    const data = await res.json()
-    return data.transcript
-  },
-
-  
-  async synthesizeSpeech(text) {
-    const token = getToken()
-    const headers = { 'Content-Type': 'application/json' }
-    if (token) headers['Authorization'] = `Bearer ${token}`
-
-    const res = await fetch(`${API_BASE_URL}/voice/synthesize`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ text }),
-    })
-    if (!res.ok) throw new Error('Speech synthesis failed.')
-    return res.blob()
   },
 
   
@@ -243,10 +196,10 @@ export const api = {
     return request(`${API_BASE_URL}/sessions/${sessionId}`, { method: 'DELETE' })
   },
 
-  async addSessionMessage(sessionId, role, content, citations = []) {
+  async addSessionMessage(sessionId, role, content, citations = [], verification = null) {
     return request(`${API_BASE_URL}/sessions/${sessionId}/messages`, {
       method: 'POST',
-      body: JSON.stringify({ role, content, citations }),
+      body: JSON.stringify({ role, content, citations, verification }),
     })
   },
 }

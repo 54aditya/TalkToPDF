@@ -1,17 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { 
-  Mic, 
-  MicOff, 
   Send, 
   Sparkles, 
   ArrowLeft, 
   FileText, 
   ChevronDown,
-  Volume2,
-  VolumeX,
   Loader2,
-  AlertTriangle
+  AlertTriangle,
+  ShieldCheck,
+  ShieldAlert,
+  ShieldQuestion
 } from 'lucide-react'
 import { useChatStore } from '../store/useChatStore'
 import { api } from '../services/api'
@@ -29,60 +28,17 @@ export default function Chat() {
     addMessage,
     appendToLastAssistantMessage,
     setLastAssistantCitations,
+    setLastAssistantVerification,
     setSending,
   } = useChatStore()
 
   const [inputText, setInputText] = useState('')
-  const [isRecording, setIsRecording] = useState(false)
   const [activeCitation, setActiveCitation] = useState(null)
+  const [activeVerification, setActiveVerification] = useState(null)
   const [sessionError, setSessionError] = useState(null)
   const [docContext, setDocContext] = useState(null)
 
-  const [playingMessageId, setPlayingMessageId] = useState(null)
-  const currentAudioRef = useRef(null)
-
   const messageEndRef = useRef(null)
-  const mediaRecorderRef = useRef(null)
-  const audioChunksRef = useRef([])
-
-  useEffect(() => {
-    return () => {
-      if (currentAudioRef.current) {
-        currentAudioRef.current.pause()
-      }
-    }
-  }, [])
-
-  const playSpeech = async (msgId, text) => {
-    if (playingMessageId === msgId) {
-      if (currentAudioRef.current) {
-        currentAudioRef.current.pause()
-      }
-      setPlayingMessageId(null)
-      return
-    }
-
-    if (currentAudioRef.current) {
-      currentAudioRef.current.pause()
-    }
-
-    setPlayingMessageId(msgId)
-    try {
-      const blob = await api.synthesizeSpeech(text.slice(0, 1200))
-      const url = URL.createObjectURL(blob)
-      const audio = new Audio(url)
-      currentAudioRef.current = audio
-      audio.onended = () => {
-        setPlayingMessageId(null)
-      }
-      audio.onerror = () => {
-        setPlayingMessageId(null)
-      }
-      await audio.play()
-    } catch (err) {
-      setPlayingMessageId(null)
-    }
-  }
 
   
   useEffect(() => {
@@ -129,6 +85,9 @@ export default function Chat() {
         onToken: (token) => {
           appendToLastAssistantMessage(token)
         },
+        onVerification: (verification) => {
+          setLastAssistantVerification(verification)
+        },
         onDone: async () => {
           setSending(false)
           
@@ -139,7 +98,8 @@ export default function Chat() {
               activeSession._id,
               'assistant',
               lastMsg?.content || '',
-              lastMsg?.citations || []
+              lastMsg?.citations || [],
+              lastMsg?.verification || null
             ).catch(() => {})
           }
         },
@@ -152,81 +112,6 @@ export default function Chat() {
       setSessionError(err.message)
       setSending(false)
     }
-
-    
-    
-    synthesizeAndPlay()
-  }
-
-  
-  const synthesizeAndPlay = async () => {
-    
-    await new Promise((r) => setTimeout(r, 500))
-    const last = useChatStore.getState().messages.slice(-1)[0]
-    if (!last || last.role !== 'assistant' || !last.content) return
-    try {
-      const blob = await api.synthesizeSpeech(last.content.slice(0, 1200))
-      const url = URL.createObjectURL(blob)
-      const audio = new Audio(url)
-      audio.play().catch(() => {}) 
-    } catch {
-      
-    }
-  }
-
-  
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      audioChunksRef.current = []
-      
-      let options = {}
-      if (typeof MediaRecorder.isTypeSupported === 'function') {
-        if (MediaRecorder.isTypeSupported('audio/webm')) {
-          options = { mimeType: 'audio/webm' }
-        } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
-          options = { mimeType: 'audio/mp4' }
-        } else if (MediaRecorder.isTypeSupported('audio/ogg')) {
-          options = { mimeType: 'audio/ogg' }
-        } else if (MediaRecorder.isTypeSupported('audio/wav')) {
-          options = { mimeType: 'audio/wav' }
-        }
-      }
-
-      const recorder = new MediaRecorder(stream, options)
-      recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) audioChunksRef.current.push(e.data)
-      }
-      recorder.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop())
-        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || 'audio/webm' })
-        try {
-          const transcript = await api.transcribeAudio(blob)
-          if (transcript) {
-            await handleSend(transcript)
-          }
-        } catch (err) {
-          setSessionError(`Voice transcription failed: ${err.message}`)
-        }
-      }
-      mediaRecorderRef.current = recorder
-      recorder.start()
-      setIsRecording(true)
-    } catch (err) {
-      setSessionError('Microphone access denied. Please allow microphone permissions.')
-    }
-  }
-
-  const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop()
-      setIsRecording(false)
-    }
-  }
-
-  const toggleRecording = () => {
-    if (isRecording) stopRecording()
-    else startRecording()
   }
 
   const handleFormSubmit = (e) => {
@@ -309,7 +194,7 @@ export default function Chat() {
             </div>
             <p className="text-sm font-semibold text-slate-300">Ask a research question</p>
             <p className="text-xs text-slate-500 max-w-xs">
-              Type a question or click the microphone to speak. I'll answer using the content of your uploaded papers.
+              Type a question below. I'll answer using the content of your uploaded papers.
             </p>
           </div>
         )}
@@ -345,32 +230,51 @@ export default function Chat() {
                 )}
               </div>
 
-              {/* Listen & Citations Bar */}
-              {(msg.citations?.length > 0 || (msg.role === 'assistant' && msg.content)) && (
+              {/* Citations & Hallucination Check Bar */}
+              {(msg.citations?.length > 0 || msg.verification) && (
                 <div className="flex flex-wrap items-center gap-2">
-                  {msg.role === 'assistant' && msg.content && (
-                    <button
-                      onClick={() => playSpeech(msg.id, msg.content)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer border
-                        ${playingMessageId === msg.id
-                          ? 'bg-rose-500/10 border-rose-500/20 text-rose-400 hover:bg-rose-500/20 hover:border-rose-500'
-                          : 'bg-brand-500/10 border-brand-500/20 text-brand-400 hover:bg-brand-500/20 hover:border-brand-500'}`}
-                    >
-                      {playingMessageId === msg.id ? (
-                        <>
-                          <VolumeX className="h-3.5 w-3.5 animate-pulse" />
-                          <span>Stop Listening</span>
-                        </>
-                      ) : (
-                        <>
-                          <Volume2 className="h-3.5 w-3.5" />
-                          <span>Listen Answer</span>
-                        </>
-                      )}
-                    </button>
-                  )}
+                  {msg.verification && (() => {
+                    const v = msg.verification
+                    const pct = typeof v.faithfulness_score === 'number'
+                      ? `${Math.round(v.faithfulness_score * 100)}%`
+                      : null
+                    const badgeStyle =
+                      v.verdict === 'grounded'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:border-emerald-400'
+                        : v.verdict === 'partially_grounded'
+                          ? 'bg-amber-500/10 border-amber-500/30 text-amber-400 hover:border-amber-400'
+                          : v.verdict === 'hallucinated'
+                            ? 'bg-rose-500/10 border-rose-500/30 text-rose-400 hover:border-rose-400'
+                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+                    const label =
+                      v.verdict === 'grounded'
+                        ? 'Grounded'
+                        : v.verdict === 'partially_grounded'
+                          ? 'Partially Grounded'
+                          : v.verdict === 'hallucinated'
+                            ? 'Hallucination Detected'
+                            : 'Unverified'
+                    const Icon =
+                      v.verdict === 'grounded'
+                        ? ShieldCheck
+                        : v.verdict === 'unverifiable'
+                          ? ShieldQuestion
+                          : ShieldAlert
 
-                  {msg.citations?.length > 0 && msg.citations.map((cite, i) => (
+                    return (
+                      <button
+                        onClick={() => setActiveVerification(activeVerification === v ? null : v)}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition-all cursor-pointer ${badgeStyle}`}
+                        title="Inspect claim-level grounding against top-k chunks"
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                        <span>{label}{pct ? ` (${pct})` : ''}</span>
+                        <ChevronDown className={`h-3 w-3 transition-transform ${activeVerification === v ? 'rotate-180' : ''}`} />
+                      </button>
+                    )
+                  })()}
+
+                  {msg.citations?.map((cite, i) => (
                     <button
                       key={i}
                       onClick={() => setActiveCitation(activeCitation === cite ? null : cite)}
@@ -381,6 +285,47 @@ export default function Chat() {
                       <ChevronDown className={`h-3 w-3 transition-transform ${activeCitation === cite ? 'rotate-180' : ''}`} />
                     </button>
                   ))}
+                </div>
+              )}
+
+              {/* Expanded hallucination verification */}
+              {activeVerification && msg.verification === activeVerification && (
+                <div className="p-3 bg-slate-900/60 border border-slate-800 rounded-xl space-y-2.5 max-w-lg">
+                  <div className="flex justify-between items-center text-[10px] text-slate-400 border-b border-slate-800/60 pb-1.5">
+                    <span className="font-semibold text-slate-200">Hallucination Check (vs. Top-K Chunks)</span>
+                    <span className="text-[10px] text-slate-400">
+                      {activeVerification.supported_claims?.length || 0} supported · {activeVerification.unsupported_claims?.length || 0} unsupported
+                    </span>
+                  </div>
+                  {activeVerification.summary && (
+                    <p className="text-[11px] text-slate-300 leading-relaxed">{activeVerification.summary}</p>
+                  )}
+                  {activeVerification.unsupported_claims?.length > 0 && (
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-semibold text-rose-400">Unsupported / Hallucinated Claims</p>
+                      <ul className="space-y-1">
+                        {activeVerification.unsupported_claims.map((item, idx) => (
+                          <li key={idx} className="text-[10px] text-rose-300/90 bg-rose-500/5 border border-rose-500/15 rounded-lg p-2">
+                            <span className="font-medium">"{item.claim}"</span>
+                            {item.reason && <span className="block text-rose-400/80 mt-0.5">{item.reason}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {activeVerification.supported_claims?.length > 0 && (
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-semibold text-emerald-400">Supported Claims</p>
+                      <ul className="space-y-1">
+                        {activeVerification.supported_claims.map((item, idx) => (
+                          <li key={idx} className="text-[10px] text-emerald-300/90 bg-emerald-500/5 border border-emerald-500/15 rounded-lg p-2">
+                            <span>"{item.claim}"</span>
+                            {item.source && <span className="block text-emerald-400/70 mt-0.5">Source: {item.source}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -404,54 +349,23 @@ export default function Chat() {
         <div ref={messageEndRef} />
       </div>
 
-      {/* Voice recording indicator */}
-      {isRecording && (
-        <div className="h-16 flex items-center justify-center gap-3 border-t border-slate-900/60 bg-slate-900/20 px-6">
-          <div className="flex items-center gap-2 text-xs font-semibold text-brand-400 animate-pulse">
-            <Volume2 className="h-4 w-4" />
-            <span>Listening... Click mic to stop</span>
-          </div>
-          <div className="flex items-end gap-0.5 h-6">
-            <span className="w-1 bg-brand-500 rounded-full animate-[bounce_0.8s_infinite] h-3" />
-            <span className="w-1 bg-brand-400 rounded-full animate-[bounce_0.5s_infinite] h-5" />
-            <span className="w-1 bg-brand-500 rounded-full animate-[bounce_0.7s_infinite] h-2" />
-            <span className="w-1 bg-brand-400 rounded-full animate-[bounce_0.6s_infinite] h-4" />
-            <span className="w-1 bg-brand-500 rounded-full animate-[bounce_0.9s_infinite] h-3" />
-          </div>
-        </div>
-      )}
-
       {/* Input panel */}
       <div className="p-4 border-t border-slate-900/80 bg-slate-900/40">
         <form onSubmit={handleFormSubmit} className="flex gap-3 max-w-3xl mx-auto">
-          {/* Mic button */}
-          <button
-            type="button"
-            onClick={toggleRecording}
-            disabled={sending}
-            className={`p-3 rounded-xl flex items-center justify-center cursor-pointer transition-all border disabled:opacity-40
-              ${isRecording
-                ? 'bg-rose-500 border-rose-600 text-white animate-pulse'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'}`}
-            title={isRecording ? 'Stop recording' : 'Start voice input'}
-          >
-            {isRecording ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
-          </button>
-
           {/* Text input */}
           <input
             type="text"
-            placeholder={isRecording ? 'Listening...' : 'Ask a research question...'}
+            placeholder="Ask a research question..."
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            disabled={isRecording || sending}
-            className="flex-1 bg-slate-900 border border-slate-800 text-xs rounded-xl px-4 focus:outline-none focus:border-brand-500 disabled:opacity-40 text-slate-100 placeholder-slate-500 transition-colors"
+            disabled={sending}
+            className="flex-1 bg-slate-900 border border-slate-800 text-xs rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 disabled:opacity-40 text-slate-100 placeholder-slate-500 transition-colors"
           />
 
           {/* Send button */}
           <button
             type="submit"
-            disabled={!inputText.trim() || isRecording || sending}
+            disabled={!inputText.trim() || sending}
             className="p-3 bg-brand-600 disabled:opacity-45 hover:bg-brand-500 text-white rounded-xl flex items-center justify-center cursor-pointer transition-colors shadow-lg shadow-brand-600/25"
           >
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
