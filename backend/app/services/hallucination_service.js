@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import settings from '../core/config.js';
 import { logger } from '../core/logging.js';
 
-const JUDGE_MODEL = 'gemini-3.5-flash';
+const JUDGE_MODEL = settings.GEMINI_MODEL;
 
 function buildJudgePrompt(query, answer, retrievedChunks, docFilenames) {
   const contextLines = retrievedChunks.map((chunk, idx) => {

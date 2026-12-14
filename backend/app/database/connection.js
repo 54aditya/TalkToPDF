@@ -1,5 +1,5 @@
 import { MongoClient } from 'mongodb';
-import { QdrantClient } from '@qdrant/js-client-rest';
+import { createQdrantClient } from '../services/qdrant_service.js';
 import settings from '../core/config.js';
 import { logger } from '../core/logging.js';
 
@@ -25,7 +25,8 @@ class DatabaseManager {
 
     logger.info('Connecting to Qdrant...');
     try {
-      this.qdrantClient = new QdrantClient({ url: settings.QDRANT_URL });
+      this.qdrantClient = createQdrantClient();
+      await this.qdrantClient.getCollections();
       logger.info('Successfully connected to Qdrant.');
     } catch (e) {
       logger.critical(`Failed to connect to Qdrant: ${e.message}`);

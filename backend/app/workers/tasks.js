@@ -12,7 +12,7 @@ async function generateSummary(pagesText) {
   try {
     const excerpt = pagesText.slice(0, 8000);
     const genAI = new GoogleGenerativeAI(settings.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const model = genAI.getGenerativeModel({ model: settings.GEMINI_MODEL });
     const response = await model.generateContent(
       `Write a concise 3-sentence academic summary of the following research paper excerpt:\n\n${excerpt}`
     );

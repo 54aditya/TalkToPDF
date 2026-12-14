@@ -35,6 +35,7 @@ export const settings = {
   QDRANT_URL: process.env.QDRANT_URL || 'http://localhost:6333',
   REDIS_URL: process.env.REDIS_URL || 'redis://localhost:6379/0',
 
+  GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
 
   UPLOAD_DIR: uploadDir,

@@ -58,6 +58,11 @@ async function startServer() {
     logger.info(`Server running on http://0.0.0.0:${PORT}`);
   });
 
+  if (process.env.RUN_AI_CHECK === 'true') {
+    import('./check_ai.js').then(({ checkAI }) => checkAI(db_manager.qdrantClient))
+      .catch(() => logger.warning('AI diagnostics could not finish'));
+  }
+
   const shutdown = async () => {
     logger.info('Initializing application shutdown sequence...');
     server.close(async () => {
