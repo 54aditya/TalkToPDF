@@ -88,7 +88,7 @@ export async function process_document_task(docId) {
   }
 }
 
-if (process.argv[1] && process.argv[1].endsWith('tasks.js')) {
+export function startWorker() {
   logger.info('Starting BullMQ Document Processing Worker...');
   const worker = new Worker(
     'document-processing',
@@ -106,4 +106,7 @@ if (process.argv[1] && process.argv[1].endsWith('tasks.js')) {
   worker.on('failed', (job, err) => {
     logger.error(`Job ${job.id} failed: ${err.message}`);
   });
+  return worker;
 }
+
+if (process.argv[1]?.endsWith('tasks.js')) startWorker();
