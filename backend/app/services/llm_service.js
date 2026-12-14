@@ -3,7 +3,7 @@ import settings from '../core/config.js';
 import { logger } from '../core/logging.js';
 import { verify_hallucination } from './hallucination_service.js';
 
-const CHAT_MODEL = 'gemini-2.5-flash';
+const CHAT_MODEL = settings.GEMINI_MODEL;
 
 const SYSTEM_PROMPT = `You are a highly precise academic research assistant. 
 Answer questions exclusively based on the provided research paper excerpts below. 

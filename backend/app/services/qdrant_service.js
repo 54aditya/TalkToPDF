@@ -3,7 +3,7 @@ import settings from '../core/config.js';
 import { logger } from '../core/logging.js';
 import { EMBEDDING_DIMENSION } from './embedding_service.js';
 
-function _getSyncClient() {
+export function createQdrantClient() {
   return new QdrantClient({ url: settings.QDRANT_URL, apiKey: process.env.QDRANT_API_KEY || undefined });
 }
 
@@ -12,7 +12,7 @@ export function collection_name(doc_id) {
 }
 
 export async function create_collection(doc_id) {
-  const client = _getSyncClient();
+  const client = createQdrantClient();
   const name = collection_name(doc_id);
   try {
     const res = await client.getCollections();
@@ -35,7 +35,7 @@ export async function create_collection(doc_id) {
 }
 
 export async function upsert_chunks(doc_id, chunk_texts, embeddings, pages) {
-  const client = _getSyncClient();
+  const client = createQdrantClient();
   const name = collection_name(doc_id);
   try {
     const points = chunk_texts.map((text, i) => ({
@@ -62,7 +62,7 @@ export async function upsert_chunks(doc_id, chunk_texts, embeddings, pages) {
 }
 
 export async function delete_collection(doc_id) {
-  const client = _getSyncClient();
+  const client = createQdrantClient();
   const name = collection_name(doc_id);
   try {
     const res = await client.getCollections();
@@ -80,7 +80,7 @@ export async function delete_collection(doc_id) {
 }
 
 export async function search_similar_chunks(qdrant_client, doc_ids, query_vector, top_k = 5) {
-  const client = qdrant_client || _getSyncClient();
+  const client = qdrant_client || createQdrantClient();
   const results = [];
 
   for (const doc_id of doc_ids) {
@@ -102,6 +102,7 @@ export async function search_similar_chunks(qdrant_client, doc_ids, query_vector
         });
       }
     } catch (e) {
+      if ([401, 403].includes(e.status)) throw e;
       logger.warning(`Qdrant search failed for collection ${name}: ${e.message}`);
     }
   }
