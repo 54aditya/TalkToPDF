@@ -4,7 +4,7 @@ import { logger } from '../core/logging.js';
 import { EMBEDDING_DIMENSION } from './embedding_service.js';
 
 function _getSyncClient() {
-  return new QdrantClient({ url: settings.QDRANT_URL });
+  return new QdrantClient({ url: settings.QDRANT_URL, apiKey: process.env.QDRANT_API_KEY || undefined });
 }
 
 export function collection_name(doc_id) {
