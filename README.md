@@ -75,7 +75,7 @@ A RAG (Retrieval-Augmented Generation) powered academic research assistant. This
 Create a `.env` file inside the `backend/` directory based on the following configurations:
 
 ```env
-PROJECT_NAME="AI Research Assistant"
+PROJECT_NAME="Talk to PDF"
 API_V1_STR="/api/v1"
 
 # Secret Keys

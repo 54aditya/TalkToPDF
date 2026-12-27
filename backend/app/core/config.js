@@ -22,7 +22,7 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 export const settings = {
-  PROJECT_NAME: process.env.PROJECT_NAME || 'AI Research Assistant',
+  PROJECT_NAME: process.env.PROJECT_NAME || 'Talk to PDF',
   ENV: process.env.ENV || 'development',
   API_V1_STR: process.env.API_V1_STR || '/api/v1',
 

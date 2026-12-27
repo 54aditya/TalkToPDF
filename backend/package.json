@@ -1,7 +1,7 @@
 {
   "name": "voice-rag-backend",
   "version": "1.0.0",
-  "description": "AI Voice Research Assistant Backend in Node.js",
+  "description": "Talk to PDF backend in Node.js",
   "main": "app/main.js",
   "type": "module",
   "scripts": {
