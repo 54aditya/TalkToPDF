@@ -67,7 +67,7 @@ export default function DashboardLayout() {
             <div className="p-1.5 bg-brand-600 rounded-lg text-white">
               <BookOpen className="h-5 w-5" />
             </div>
-            <span className="font-semibold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Research Assistant</span>
+            <span className="font-semibold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Talk to PDF</span>
           </Link>
           <button className="lg:hidden p-1 hover:bg-slate-800 rounded-lg" onClick={() => setSidebarOpen(false)}>
             <X className="h-5 w-5 text-slate-400" />

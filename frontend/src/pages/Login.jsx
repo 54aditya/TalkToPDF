@@ -30,7 +30,7 @@ export default function Login() {
           <div className="inline-flex items-center justify-center p-3 bg-brand-500/10 text-brand-400 rounded-xl mb-4">
             <Sparkles className="h-8 w-8" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Welcome Back</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Welcome to Talk to PDF</h1>
           <p className="text-sm text-slate-400 mt-2">Sign in to search and discuss research papers</p>
         </div>
 
