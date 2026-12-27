@@ -4,9 +4,8 @@ import settings from './core/config.js';
 import { setup_logging, logger } from './core/logging.js';
 import { db_manager } from './database/connection.js';
 import { errorHandlerMiddleware } from './middleware/error_handler.js';
-import { fileURLToPath } from 'node:url';
 const hosted = process.env.RENDER === 'true';
-const dist = fileURLToPath(new URL('../../frontend/dist/', import.meta.url));
+const frontendOrigin = 'https://talktopdf-54aditya.vercel.app';
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -31,8 +30,8 @@ async function startServer() {
   app.use(settings.API_V1_STR, apiRouter);
   if (hosted) {
     app.use('/api', (_,res) => res.sendStatus(404));
-    app.use(express.static(dist));
-    app.get('*', (_,res) => res.sendFile('index.html', {root:dist}));
+    // Keep bookmarks working without serving a second copy of the UI.
+    app.get('*', (req, res) => res.redirect(302, frontendOrigin + req.originalUrl));
   } else {
     app.get('/', (_, res) => res.json({message: 'Welcome to the ' + settings.PROJECT_NAME + ' API.'}));
   }
